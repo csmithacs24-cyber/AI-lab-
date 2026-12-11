@@ -1,0 +1,66 @@
+
+def resolve(c1, c2):
+    resolvents = []
+
+    for literal in c1:
+        complement = literal[1:] if literal.startswith("~") else "~" + literal
+
+        if complement in c2:
+            new_clause = (c1 - {literal}) | (c2 - {complement})
+
+            # Ignore tautological clauses
+            if not any(
+                ("~" + x if not x.startswith("~") else x[1:]) in new_clause
+                for x in new_clause
+            ):
+                resolvents.append(frozenset(new_clause))
+
+    return resolvents
+
+
+def resolution(clauses):
+    clauses = [frozenset(c) for c in clauses]
+    steps = 1
+
+    while True:
+        new_clauses = []
+
+        for i in range(len(clauses)):
+            for j in range(i + 1, len(clauses)):
+                resolvents = resolve(clauses[i], clauses[j])
+
+                for clause in resolvents:
+                    if clause not in clauses and clause not in new_clauses:
+                        print("Step", steps, ":", set(clause))
+                        steps += 1
+
+                        if len(clause) == 0:
+                            print("\nEmpty clause obtained!")
+                            print("Goal is PROVED.")
+                            return True
+
+                        new_clauses.append(clause)
+
+        if not new_clauses:
+            print("No empty clause found.")
+            print("Goal cannot be proved.")
+            return False
+
+        clauses.extend(new_clauses)
+
+
+# Knowledge Base
+clauses = [
+    {"~U", "~P", "A"},
+    {"~A", "~O", "G"},
+    {"~G", "T"},
+    {"U"},
+    {"P"},
+    {"O"},
+
+    # Negation of goal
+    {"~T"}
+]
+
+print("Resolution Steps:\n")
+resolution(clauses)
